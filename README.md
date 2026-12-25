@@ -19,4 +19,4 @@ A tárgyak a [ttr.sze.hu](https://ttr.sze.hu) „Mérnökinformatikus (BSc) mint
 
 ## Fejlesztés
 
-Nincs build. `adat.js` a tárgyadat, `megoldo.js` a rendező, `app.js` a felület. Teszt: `node teszt.js`.
+Nincs build. `adat.js` a tárgyadat, `megoldo.js` a rendező, `app.js` a felület. Teszt: `node teszt.js`. Ha egy fájl változik, az `index.html`-ben a hozzá tartozó `?v=` értéket is cseréld, különben a böngészők a régit használják.
