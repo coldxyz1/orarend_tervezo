@@ -40,17 +40,22 @@ const MO = (() => {
   function egy(bl,k,mag,lepes){
     const r=rng(mag),fogl=new Uint8Array(5*N);for(const f of k.foglalt){const[d,q]=f.split('-');fogl[d*N+ +q]=1}
     const b=bl.map(x=>({...x})),h=b.map(x=>helyek(x,k)),mozg=[];
+    /* ugyanannak a csoportnak a heti két órája együtt mozog */
+    const par=b.map((x,i)=>x.ops&&x.ops.length?b.findIndex((y,j)=>j!==i&&y.kod===x.kod&&y.t===x.t&&(y.ops||[]).length):-1);
+    par.forEach((j,i)=>{if(j>=0&&b[j].lock&&!b[i].lock&&b[j].n){const s=h[i].filter(v=>v.n===b[j].n);if(s.length)h[i]=s}});
+    const parja=(i,n)=>{const j=par[i];if(j<0||h[j].length<2||!n)return null;const v=h[j].find(v=>v.n===n);return v?[b[j],v]:null};
     b.forEach((x,i)=>{const v=h[i][Math.floor(r()*h[i].length)];x.d=v.d;x.s=v.s;x.n=v.n||'';if(h[i].length>1)mozg.push(i)});
+    b.forEach((x,i)=>{const p=par[i]>i&&parja(i,x.n);if(p){p[0].d=p[1].d;p[0].s=p[1].s;p[0].n=p[1].n}});
     let c=koltseg(b,k,fogl),jo=c,leg=b.map(x=>[x.d,x.s,x.n]);
     if(mozg.length)for(let l=0;l<lepes;l++){
       const T=220*Math.pow(.4/220,l/lepes),i=mozg[Math.floor(r()*mozg.length)],x=b[i],rd=x.d,rs=x.s,rn=x.n;
-      let j=-1,y,o2;
+      let j=-1,y,o2,p=null,pr;
       if(r()<.2){j=mozg[Math.floor(r()*mozg.length)];y=b[j];if(j===i||y.h!==x.h||(x.ops||[]).length||(y.ops||[]).length)j=-1}
       if(j>=0){o2=[y.d,y.s];x.d=y.d;x.s=y.s;y.d=rd;y.s=rs}
-      else{const v=h[i][Math.floor(r()*h[i].length)];x.d=v.d;x.s=v.s;x.n=v.n||''}
+      else{const v=h[i][Math.floor(r()*h[i].length)];x.d=v.d;x.s=v.s;x.n=v.n||'';p=parja(i,x.n);if(p){pr=[p[0].d,p[0].s,p[0].n];p[0].d=p[1].d;p[0].s=p[1].s;p[0].n=p[1].n}}
       const u=koltseg(b,k,fogl);
       if(u<=c||r()<Math.exp((c-u)/T)){c=u;if(c<jo-1e-9){jo=c;leg=b.map(z=>[z.d,z.s,z.n])}}
-      else{x.d=rd;x.s=rs;x.n=rn;if(j>=0){y.d=o2[0];y.s=o2[1]}}
+      else{x.d=rd;x.s=rs;x.n=rn;if(p){p[0].d=pr[0];p[0].s=pr[1];p[0].n=pr[2]}if(j>=0){y.d=o2[0];y.s=o2[1]}}
     }
     return{ar:jo,hely:leg};
   }

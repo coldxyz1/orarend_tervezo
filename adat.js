@@ -168,7 +168,7 @@ const EA_KELL = new Set('GKNB_INTM118 GKNB_INTM182 GKNB_INTM183 GKNB_INTM160 GKN
 const ROVID = {GKNB_MSTM059:'Matek 2',GKNB_INTM114:'Prog',KGNB_MMTM048:'Vállg.',GKNB_INTM182:'Domain',GKNB_INTM183:'Projekt',GKNB_INTM118:'Szoft. 1',
 GKNB_INTM115:'Oprend',GKNB_INTM109:'Mentor',TKNB_TSKM001:'Úszás',GKNB_INTM160:'Blender',GKNB_INTM087:'Ipar 4.0',GKNB_MSTM001:'Matek 1',GKNB_MSTM064:'Diszkrét',
 GKNB_MSTM065:'Algo',GKNB_INTM112:'Python',GKNB_INTM110:'Szgarch',GKNB_AUTM077:'Diglog',KGNB_NETM042:'Közgáz',GKNB_INTM111:'Digkomp',GKNB_INTM119:'OO prog',
-GKNB_MSTM100:'Matek 3',GKNB_INTM121:'Hálózatok',GKNB_INTM122:'Szoft. 2',GKNB_INTM184:'Adatb.',GKNB_INTM124:'MI',GKNB_FKTM045:'Fizika',GKNB_MSTM033:'Robot'};
+GKNB_MSTM100:'Matek 3',GKNB_INTM121:'Hálózatok',GKNB_INTM122:'Szoft. 2',GKNB_INTM184:'Adatb.',GKNB_INTM124:'MI',GKNB_FKTM045:'Fizika',GKNB_MSTM033:'Robot',KGNB_VKTM007:'Komm.',GKNB_INTM090:'Blokklánc'};
 /* Nappali tanórák: neptun.sze.hu, „Nappali tagozatos órarendi órák beosztása" */
 const ORAK = ['8:30-9:15','9:25-10:10','10:20-11:05','11:15-12:00','12:10-12:55','13:05-13:50','14:00-14:45','14:50-15:35','15:40-16:25','16:30-17:15','17:20-18:05','18:10-18:55','19:00-19:45'].map(x=>x.split('-'));
 const NAPOK = ['Hétfő','Kedd','Szerda','Csütörtök','Péntek'];
@@ -179,11 +179,62 @@ for (const cs in NYERS) for (const sor of NYERS[cs].split('\n')) {
   const [kod,nev,e,g,l,p,a,sz,kr,f,elo] = sor.split('|');
   TARGY[kod] = {kod,nev,e:+e,g:+g,l:+l,p:+p,a:+a,sz,kr:+kr,f:+f,elo,cs,tavasz:TAVASZ.has(kod),meg:MEGAJANLOTT[kod]||'',rov:ROVID[kod]||nev};
 }
-/* A betölthető sablon: a 2. félév kötelezői, úszás, Blender és Ipar 4.0 */
+/* Tavasszal csak vizsgakurzusa van, vagyis nincs órája (Neptun, 2026/27/2) */
+const VIZSGAK = new Set(['GKNB_INTM087','GKNB_INTM007','GKNB_INTM008']);
+/* Kurzusok a Neptunból, 2026. december 25-i állapot.
+   Sor: kód|típus|idei helyek csoportonként|tavalyi (2025/26/2) csoportok: jel nap+tanóra[+nap+tanóra] létszám/limit
+   A tanóra 0-tól számozott; "tele" = betelt, a pontos szám nincs meg. Úszásnál csak az UH jelű csoportok. */
+const KURZUS = {};
+for (const sor of `GKNB_MSTM059|E|300|01 H2+Sze2 318/320, 21 H8+P0 313/320
+GKNB_MSTM059|G|50 50 50 50 50 50|02 H6 60/60, 03 H8 tele, 04 P2 59/60, 05 P0 55/60, 06 Cs8 tele, 07 H0 38/60, 23 Cs6 tele, 26 Cs8 tele
+GKNB_INTM114|E|315|01 H6 271/280
+GKNB_INTM114|G|45 45 45 45 45 45 45|02 Sze6 39/40, 03 Sze0 40/40, 04 H4 41/41, 05 Sze8 40/40, 06 Sze10 31/40, 07 Sze4 40/40, 08 K4 40/40
+KGNB_MMTM048|E|190|02 K8 180/190
+GKNB_INTM182|E|300|01 Cs4 250/300
+GKNB_INTM182|G|300|02 Cs5 250/300
+GKNB_INTM183|E|53 53 53 53 53|01 Sze0 80/80, 03 Sze2 73/80, 05 Sze4 81/81, 07 K2 42/80, 09 K0 74/80, 11 Sze0 69/80
+GKNB_INTM183|G|53 53 53 53 53|02 Sze1 80/80, 04 Sze3 73/80, 06 Sze5 81/81, 08 K3 42/80, 10 K1 74/80, 12 Sze1 69/80
+GKNB_INTM118|E|330|01 Cs2 255/300
+GKNB_INTM115|E|380|01 K2 319/428
+GKNB_INTM109|G|80 80 80|02 Cs6 99/100, 03 Cs1 100/100
+TKNB_TSKM001|G|25 12 24 24 24 18 24 18 18 24 24 24 18 24 24 18 24 24 24 24 18 24 24 18 25 24 24 24|UH01 H1 24/25, UH02 H2 22/22, UH03 H3 24/24, UH04 H6 25/25, UH05 K0 24/24, UH06 K1 17/18, UH27 K2 24/24, UH28 K3 22/24, UH07 K4 23/24, UH08 K5 25/25, UH09 Sze0 18/18, UH10 Sze2 24/24, UH11 Sze3 24/24, UH12 Sze4 25/25, UH13 Sze5 18/19, UH14 Sze6 24/24, UH15 Cs0 23/25, UH16 Cs1 18/18, UH17 Cs1 22/25, UH18 Cs2 23/24, UH19 Cs2 23/25, UH20 Cs3 22/24, UH21 Cs4 17/18, UH22 P0 20/24, UH23 P1 24/24, UH24 P1 18/18, UH25 P2 22/25, UH26 P3 25/25
+GKNB_INTM160|E|40|01 H6 46/46
+GKNB_INTM160|G|40|02 H8 46/46
+GKNB_INTM160|L|40|03 H9 46/46
+KGNB_VKTM007|G|20 20|A H6 24/35, B K6 35/35
+AJNB_JFTM028|E|100|01 Sze10 97/100
+GKNB_INTM090|E|80|
+GKNB_MSTM033|G|24|
+GKNB_INTM117|E|60|
+GKNB_TATM036|E|100|`.split('\n')) {
+  const [kod,t,hely,cs] = sor.split('|');
+  (KURZUS[kod] ??= {})[t] = {idei:hely.split(' ').map(Number), tavaly:cs ? cs.split(', ').map(x => {
+    const [n,ido,l] = x.split(' '), [fo,lim] = l === 'tele' ? [null,null] : l.split('/').map(Number);
+    return {n, fo, lim, tele:l === 'tele' || fo >= lim, h:ido.split('+').map(y => { const [,a,b] = y.match(/^(\D+)(\d+)$/); return [['H','K','Sze','Cs','P'].indexOf(a),+b]; })};
+  }) : []};
+}
+/* Felvételi sürgősség: 3 = elsőként, 2 = siess vele, 1 = ráér, 0 = nincs adat.
+   Elsőként: tavaly többen vették fel, mint ahány hely idén van, vagy összesen legfeljebb 50 hely van.
+   Siess: a helyek legalább 93%-a kellett volna a tavalyiaknak, vagy a csoportok legalább fele (majdnem) betelt. */
+function surgos(kod) {
+  const k = KURZUS[kod]; if (!k) return {szint:0, kicsi:999, ok:''};
+  let szint = 1, ok = '', kicsi = 999; const ossz = a => a.reduce((x,y) => x+y,0), be = (sz,o) => { if (sz > szint || !ok) { ok = o; szint = Math.max(szint,sz); } };
+  for (const t in k) {
+    const {idei,tavaly} = k[t], hely = ossz(idei), fo = tavaly.every(c => c.fo !== null) ? ossz(tavaly.map(c => c.fo)) : null;
+    kicsi = Math.min(kicsi, ossz(idei)/idei.length);
+    if (!tavaly.length) { be(hely <= 50 ? 3 : hely <= 80 ? 2 : 1, `Idén összesen ${hely} hely van rá.`); continue; }
+    if (fo !== null) be(fo > hely || hely <= 50 ? 3 : fo >= .93*hely ? 2 : 1, `Tavaly ${fo} hallgató vette fel, idén eddig ${hely} hely van.`);
+    const tele = tavaly.filter(c => c.tele || c.fo >= .95*c.lim).length;
+    if (tavaly.length > 1 && tele*2 >= tavaly.length) be(2, `Tavaly ${tavaly.length} csoportból ${tele} (majdnem) betelt, a jó időpontok fogynak el előbb.`);
+  }
+  return {szint, kicsi, ok};
+}
+/* A betölthető sablon: a 2. félév kötelezői, úszás, Kommunikációs ismeretek és Blokklánc */
 const SABLON = {
-  nev:'2. félév, 41 kredit',
-  targyak:['GKNB_MSTM059','GKNB_INTM114','KGNB_MMTM048','GKNB_INTM182','GKNB_INTM183','GKNB_INTM118','GKNB_INTM115','GKNB_INTM109','TKNB_TSKM001','GKNB_INTM160','GKNB_INTM087'],
+  nev:'2. félév, 40 kredit',
+  targyak:['GKNB_MSTM059','GKNB_INTM114','KGNB_MMTM048','GKNB_INTM182','GKNB_INTM183','GKNB_INTM118','GKNB_INTM115','GKNB_INTM109','TKNB_TSKM001','KGNB_VKTM007','GKNB_INTM090'],
+  regi:'GKNB_MSTM059 GKNB_INTM114 KGNB_MMTM048 GKNB_INTM182 GKNB_INTM183 GKNB_INTM118 GKNB_INTM115 GKNB_INTM109 TKNB_TSKM001 GKNB_INTM160 GKNB_INTM087',
   kesz:Object.values(TARGY).filter(t=>t.f===1&&t.kod!=='KGNB_NOKM079').map(t=>t.kod).concat('SZENB_AWKM001','GKNB_MITM001'),
   napok:['b','b','b','b','n']
 };
-if (typeof module!=='undefined') module.exports={TARGY,SABLON,ORAK,NAPOK,EA_KELL,TAVASZ};
+if (typeof module!=='undefined') module.exports={TARGY,SABLON,ORAK,NAPOK,EA_KELL,TAVASZ,VIZSGAK,KURZUS,surgos};
