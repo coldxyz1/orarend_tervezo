@@ -163,12 +163,32 @@ const MEGAJANLOTT = {
 GKNB_MSTM033:'órai aktivitásra', GKNB_AUTM001:'legalább közepes ZH-kra', KGNB_MMTM085:'a két ZH-n összesen 60%',
 GKNB_INTM087:'esszé és ZH, mindkettő legalább négyes', GKNB_INTM090:'két ZH-val', GKNB_INTM117:'ha a két ZH együtt legalább közepes',
 GKNB_FKTM034:'a 14. heti ZH kiváltja a vizsgát'};
-/* Ezeknél a tematika az előadáson való részvételhez köti az aláírást */
-const EA_KELL = new Set('GKNB_INTM118 GKNB_INTM182 GKNB_INTM183 GKNB_INTM160 GKNB_INTM008 GKNB_INTM035 MENB_ÁTTM060'.split(' '));
+/* Jelenlét a TTR-ben elérhető legfrissebb tematika szerint. e/g: kell-e bejárni előadásra, gyakorlatra vagy laborra */
+const JELENLET = {
+GKNB_MSTM059:{e:0,g:0,ev:'2022/23',sz:'Nincs jelenléti feltétel. Az aláíráshoz a 6. és a 12. heti beszámoló együtt legalább 50% legyen.'},
+GKNB_INTM114:{e:0,g:0,ev:'2023/24',sz:'Nincs benne jelenléti feltétel. A végén ötfeladatos Moodle-vizsga van.'},
+KGNB_MMTM048:{e:0,g:0,ev:'2017/18',sz:'Nincs benne jelenléti feltétel, kollokviummal zárul.'},
+GKNB_INTM182:{e:1,g:1,ev:'2025/26',sz:'Az aláírás feltétele a részvétel az órákon. A jegy egy projektfeladatból jön.'},
+GKNB_INTM183:{e:1,g:1,ev:'2025/26',sz:'Kötelező a jelenlét, legfeljebb 3 hiányzás lehet. A jegy projektfeladatokból jön.'},
+GKNB_INTM118:{e:0,g:0,ev:'2023/24',sz:'Az aláírásnak nincs feltétele, de vizsgázni csak elfogadott félévközi feladattal lehet.'},
+GKNB_INTM115:{e:0,g:0,ev:'2024/25',sz:'Nincs jelenléti feltétel. Az aláíráshoz két ZH kell, egyenként legalább 50%.'},
+GKNB_INTM109:{e:0,g:0,ev:'2023/24',sz:'Nincs jelenléti feltétel. Az aláíráshoz rövid feladatokat kell megoldani.'},
+TKNB_TSKM001:{e:0,g:0,ev:'2017/18',sz:'Haladóknak 1000 méter időre, vagy összesen 8000 méter az órákon. Kezdőknek 200 méter folyamatosan.'},
+KGNB_VKTM007:{e:0,g:1,ev:'2017/18',sz:'Kötelező a jelenlét, legfeljebb 2 hiányzás lehet. Nincs vizsga, a jegy órai feladatokból és tesztből jön.'},
+GKNB_INTM090:{e:0,g:0,ev:'2023/24',sz:'Nincs jelenléti feltétel. Két legalább 50%-os ZH kell, és megajánlott jegyet is érhetnek.'},
+GKNB_INTM160:{e:1,g:1,ev:'2023/24',sz:'Minden órára be kell járni, legfeljebb 3 hiányzás lehet.'},
+GKNB_MSTM033:{e:0,g:1,ev:'2017/18',sz:'Kötelező a jelenlét, legfeljebb 3 hiányzás lehet.'},
+AJNB_JFTM028:{e:0,g:0,ev:'2023/24',sz:'Nincs benne jelenléti feltétel, de a heti kvízek adják a jegy 14%-át.'},
+GKNB_INTM117:{e:0,g:0,ev:'2023/24',sz:'Nincs jelenléti feltétel. Az aláíráshoz két sikeres ZH kell.'},
+GKNB_INTM008:{e:1,g:1}, GKNB_INTM035:{e:1,g:1}, MENB_ÁTTM060:{e:1,g:1}};
+/* Tematika szerint be kell-e járni. Ha nincs adat, a gyakorlat kötelezőnek számít, az előadás nem. */
+const temKell = (kod,t) => { const j = JELENLET[kod]; return t === 'E' ? !!j?.e : j ? !!j.g : true; };
+/* Kreditkeretek a TTR szerint (összesen 210) */
+const KERET = [['kot','Kötelező',151],['kv','Kötelezően választható',49],['szab','Szabadon választható',10]];
 const ROVID = {GKNB_MSTM059:'Matek 2',GKNB_INTM114:'Prog',KGNB_MMTM048:'Vállg.',GKNB_INTM182:'Domain',GKNB_INTM183:'Projekt',GKNB_INTM118:'Szoft. 1',
-GKNB_INTM115:'Oprend',GKNB_INTM109:'Mentor',TKNB_TSKM001:'Úszás',GKNB_INTM160:'Blender',GKNB_INTM087:'Ipar 4.0',GKNB_MSTM001:'Matek 1',GKNB_MSTM064:'Diszkrét',
+GKNB_INTM115:'Opre',GKNB_INTM109:'Mentor',TKNB_TSKM001:'Úszás',GKNB_INTM160:'Blender',GKNB_INTM087:'Ipar 4.0',GKNB_MSTM001:'Matek 1',GKNB_MSTM064:'Diszkrét',
 GKNB_MSTM065:'Algo',GKNB_INTM112:'Python',GKNB_INTM110:'Szgarch',GKNB_AUTM077:'Diglog',KGNB_NETM042:'Közgáz',GKNB_INTM111:'Digkomp',GKNB_INTM119:'OO prog',
-GKNB_MSTM100:'Matek 3',GKNB_INTM121:'Hálózatok',GKNB_INTM122:'Szoft. 2',GKNB_INTM184:'Adatb.',GKNB_INTM124:'MI',GKNB_FKTM045:'Fizika',GKNB_MSTM033:'Robot',KGNB_VKTM007:'Komm.',GKNB_INTM090:'Blokklánc'};
+GKNB_MSTM100:'Matek 3',GKNB_INTM121:'Hálózatok',GKNB_INTM122:'Szoft. 2',GKNB_INTM184:'Adatb.',GKNB_INTM124:'MI',GKNB_FKTM045:'Fizika',GKNB_MSTM033:'Robot',KGNB_VKTM007:'Komm.',GKNB_INTM090:'Blokk'};
 /* Nappali tanórák: neptun.sze.hu, „Nappali tagozatos órarendi órák beosztása" */
 const ORAK = ['8:30-9:15','9:25-10:10','10:20-11:05','11:15-12:00','12:10-12:55','13:05-13:50','14:00-14:45','14:50-15:35','15:40-16:25','16:30-17:15','17:20-18:05','18:10-18:55','19:00-19:45'].map(x=>x.split('-'));
 const NAPOK = ['Hétfő','Kedd','Szerda','Csütörtök','Péntek'];
@@ -235,6 +255,6 @@ const SABLON = {
   targyak:['GKNB_MSTM059','GKNB_INTM114','KGNB_MMTM048','GKNB_INTM182','GKNB_INTM183','GKNB_INTM118','GKNB_INTM115','GKNB_INTM109','TKNB_TSKM001','KGNB_VKTM007','GKNB_INTM090'],
   regi:'GKNB_MSTM059 GKNB_INTM114 KGNB_MMTM048 GKNB_INTM182 GKNB_INTM183 GKNB_INTM118 GKNB_INTM115 GKNB_INTM109 TKNB_TSKM001 GKNB_INTM160 GKNB_INTM087',
   kesz:Object.values(TARGY).filter(t=>t.f===1&&t.kod!=='KGNB_NOKM079').map(t=>t.kod).concat('SZENB_AWKM001','GKNB_MITM001'),
-  napok:['b','b','b','b','n']
+  napok:['b','b','b','b','x']
 };
-if (typeof module!=='undefined') module.exports={TARGY,SABLON,ORAK,NAPOK,EA_KELL,TAVASZ,VIZSGAK,KURZUS,surgos};
+if (typeof module!=='undefined') module.exports={TARGY,SABLON,ORAK,NAPOK,JELENLET,temKell,KERET,TAVASZ,VIZSGAK,KURZUS,surgos};

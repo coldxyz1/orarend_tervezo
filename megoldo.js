@@ -1,9 +1,10 @@
 /* Órarend-összerakó: szimulált hűtés. A DOM-tól független, ezért node-ból is tesztelhető.
-   blokk: {id,kod,t:'E'|'G'|'L'|'P',h,d,s,lock,kell,ops:[{d,s,n}]}   d: nap 0-4, s: kezdő tanóra 0-12
-   kiv:   {napok:['b'|'n'|'x' ×5], tol, ig, cel:'nap'|'rovid', bejar, atfed, ebed, foglalt:['nap-óra']} */
+   blokk: {id,kod,t:'E'|'G'|'L'|'P',h,d,s,lock,kell,tem,ops:[{d,s,n}]}   d: nap 0-4, s: kezdő tanóra 0-12
+   kiv:   {napok:['b'|'n'|'x' ×5], tol, ig, cel:'nap'|'rovid', jar, atfed, ebed, foglalt:['nap-óra']} */
 const MO = (() => {
   const N = 13;
-  const muszaj = (b,k) => b.kell || (k.bejar && b.t==='E');
+  /* kell: kézi felülírás (true/false) vagy null; tem: a tematika szerint kötelező; jar: 'min' | 'gyak' | 'mind' */
+  const muszaj = (b,k) => b.kell ?? (k.jar==='mind' || !!b.tem || (k.jar==='gyak' && b.t!=='E'));
   function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
   function atfedes(a,b){return a.d!==b.d||a.d==null?0:Math.max(0,Math.min(a.s+a.h,b.s+b.h)-Math.max(a.s,b.s))}
   function szabadE(a,b,k){return k.atfed && a.t==='E' && b.t==='E' && !muszaj(a,k) && !muszaj(b,k)}
