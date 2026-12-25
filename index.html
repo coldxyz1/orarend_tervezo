@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Órarendtervező – SZE mérnökinfó</title>
+<meta name="description" content="Rakd össze a féléves órarended: válassz tárgyakat a SZE mérnökinformatikus BSc tantervéből, mondd meg, mikor nem akarsz bejárni, és az oldal elrendezi az órákat.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ffc914'/%3E%3Cpath d='M6 7h8v10H6zM18 7h8v6h-8zM18 16h8v9h-8zM6 20h8v5H6z' fill='%231a1408'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Órarendtervező</h1>
+  <p>SZE mérnökinformatikus BSc, 2026/27 tavasz</p>
+  <div class="gombok">
+    <button id="vissza" type="button" title="Visszavonás (Ctrl+Z)">Visszavonás</button>
+    <button id="sablon" type="button">Sablon betöltése</button>
+    <button id="megoszt" type="button">Link másolása</button>
+    <button id="tobb" type="button" aria-haspopup="dialog">Mentés, export</button>
+  </div>
+</header>
+
+<main>
+  <section class="kiv" aria-labelledby="kivcim">
+    <h2 id="kivcim">Mikor érsz rá?</h2>
+    <div id="napok" class="napok"></div>
+    <p class="sugo">„Nem kötelező": arra a napra csak olyan előadás kerül, amire nem muszáj bemenni. Egy üres rácshelyre kattintva foglaltnak jelölheted, például munka miatt.</p>
+    <div class="ket">
+      <label for="tol">Legkorábban<select id="tol"></select></label>
+      <label for="ig">Legkésőbb eddig<select id="ig"></select></label>
+    </div>
+    <fieldset><legend>Mi a fontosabb?</legend>
+      <label class="valt"><input type="radio" name="cel" id="celnap" value="nap"><span>Kevés bejárós nap</span></label>
+      <label class="valt"><input type="radio" name="cel" id="celrovid" value="rovid"><span>Rövid napok</span></label>
+    </fieldset>
+    <label class="pipa"><input type="checkbox" id="bejar"> Minden előadásra bejárok</label>
+    <label class="pipa"><input type="checkbox" id="atfed"> Két nem kötelező előadás ütközhet</label>
+    <label class="pipa"><input type="checkbox" id="ebed"> Legyen ebédszünet dél körül</label>
+    <button id="rakd" class="fo" type="button">Rakd össze</button>
+  </section>
+
+  <section class="tabla" aria-label="Heti órarend">
+    <div id="stat" class="stat" aria-live="polite"></div>
+    <div id="valt" class="valtozat" role="group" aria-label="Változatok"></div>
+    <div id="talca" class="talca" hidden></div>
+    <div id="racs" class="racs"></div>
+    <p class="jel"><span class="m1"></span>be kell menni <span class="m2"></span>nem kötelező előadás <span class="m3"></span>foglalt. Húzd az órákat, vagy koppints rájuk a részletekért.</p>
+    <p id="figy" class="figy"></p>
+  </section>
+
+  <section class="lista" aria-labelledby="listacim">
+    <h2 id="listacim">Tárgyak</h2>
+    <input id="keres" type="search" placeholder="Keresés név vagy kód szerint" aria-label="Tárgy keresése">
+    <div id="szurok" class="szurok" role="group" aria-label="Szűrő"></div>
+    <label class="pipa"><input type="checkbox" id="csaktav"> Csak ami most tavasszal indul</label>
+    <label class="pipa"><input type="checkbox" id="csakfel"> Csak aminek megvan az előfeltétele</label>
+    <div id="targyak"></div>
+  </section>
+</main>
+
+<footer>
+  <p>A tárgyak, óraszámok és előfeltételek a <a href="https://ttr.sze.hu">ttr.sze.hu</a> 2025-ös mintatantervéből vannak, a tavaszi kínálat a Neptun 2026. december 25-i állapota. Az óraidőpontok <b>tervek</b>, amíg be nem írod a valódi csoportokat. Nem hivatalos oldal, a tárgyfelvételt a Neptunban kell elvégezni.</p>
+</footer>
+
+<dialog id="ablak" aria-labelledby="ablakcim"><form method="dialog"><div id="ablakbelso"></div></form></dialog>
+<div id="uzenet" role="status"></div>
+<script src="adat.js"></script>
+<script src="megoldo.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
