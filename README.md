@@ -5,9 +5,10 @@ Vizuális órarendtervező a Széchenyi István Egyetem mérnökinformatikus BSc
 **Megnyitás: https://coldxyz1.github.io/orarend_tervezo/**
 
 - A 2025-ös mintaterv mind a 153 tárgya benne van óraszámmal, kredittel, előfeltétellel.
-- Megadod, melyik nap és mikor érsz rá, és az oldal összerak több változatot.
+- A nap nevére kattintva megadod, mikor érsz rá, és az oldal összerak több változatot.
 - Az órák húzhatók, rögzíthetők, a foglalt idősávok kijelölhetők.
 - Ha kijön a hivatalos órarend, beírhatók a valódi csoportok, és a rendező azokból választ.
+- Alapból sötét mód, a menüből világosra váltható. Mobilon is működik.
 - Megosztható linkkel, menthető fájlba, exportálható naptárba (.ics), nyomtatható.
 
 Minden a böngészőben fut, nincs regisztráció és nincs szerver.
